@@ -228,10 +228,10 @@ class _HomeTab extends StatelessWidget {
         showBadge: hasUnreadNotices,
         onTapOverride: onOpenSchoolNotices,
       ),
-      const _MenuItem(
+      _MenuItem(
         icon: Icons.groups,
-        label: 'Community',
-        destination: GroupChatScreen(),
+        label: 'School Activities',
+        destination: GroupChatScreen(role: role),
       ),
       _MenuItem(
         icon: Icons.settings,

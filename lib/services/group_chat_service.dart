@@ -14,6 +14,23 @@ class GroupChatService {
 
   String? get currentUserId => _client.auth.currentUser?.id;
 
+  static bool isParentRole(Object? role) {
+    final normalizedRole = role?.toString().trim().toLowerCase();
+    return normalizedRole == 'parent' || normalizedRole == '3';
+  }
+
+  Future<bool> isParentUser() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return false;
+
+    final profile = await _client
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+    return isParentRole(profile?['role']);
+  }
+
   String? resolveImageUrl({String? imageUrl, String? imagePath}) {
     final url = imageUrl?.trim();
     if (url != null && url.isNotEmpty) return url;
@@ -48,6 +65,14 @@ class GroupChatService {
   }
 
   Future<void> sendMessage({String? text, Uint8List? imageBytes}) async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw StateError('An authenticated user is required to send a message.');
+    }
+    if (await isParentUser()) {
+      throw StateError('Parent accounts cannot send group chat messages.');
+    }
+
     final trimmedText = text?.trim();
     final hasText = trimmedText != null && trimmedText.isNotEmpty;
     final hasImage = imageBytes != null;
@@ -59,10 +84,6 @@ class GroupChatService {
       throw ArgumentError.value(imageBytes, 'imageBytes', 'Must not be empty.');
     }
 
-    final user = _client.auth.currentUser;
-    if (user == null) {
-      throw StateError('An authenticated user is required to send a message.');
-    }
     final senderId = user.id;
 
     String? imageUrl;
