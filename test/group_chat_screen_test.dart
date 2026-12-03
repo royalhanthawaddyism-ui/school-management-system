@@ -130,19 +130,33 @@ void main() {
     expect(find.text('other'), findsOneWidget);
     expect(find.text('me'), findsOneWidget);
     expect(find.text('Unknown'), findsOneWidget);
-    expect(find.text('O'), findsOneWidget);
-    expect(find.text('12 November 2026 11:45 AM'), findsNWidgets(3));
+    expect(find.text('12 Nov 2026, 11:45 AM'), findsNWidgets(5));
+    final senderName = tester.widget<Text>(find.text('other'));
     expect(
-      tester.widget<Text>(find.text('other')).style,
-      const TextStyle(
-        color: Colors.white,
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-      ),
+      senderName.style?.color,
+      Theme.of(tester.element(find.text('other'))).colorScheme.primary,
+    );
+    expect(senderName.style?.fontSize, 12);
+    expect(senderName.style?.fontWeight, FontWeight.w700);
+    expect(senderName.style?.letterSpacing, 0.2);
+    final timestamp = tester.widget<Text>(
+      find.text('12 Nov 2026, 11:45 AM').first,
     );
     expect(
-      tester.widget<Text>(find.text('12 November 2026 11:45 AM').first).style,
-      const TextStyle(color: Colors.white70, fontSize: 11.5),
+      timestamp.style,
+      Theme.of(
+        tester.element(find.text('12 Nov 2026, 11:45 AM').first),
+      ).textTheme.labelSmall,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('12 Nov 2026, 11:45 AM').first,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Align && widget.alignment == Alignment.centerRight,
+        ),
+      ),
+      findsOneWidget,
     );
     expect(find.text('Another message from them'), findsOneWidget);
     expect(
