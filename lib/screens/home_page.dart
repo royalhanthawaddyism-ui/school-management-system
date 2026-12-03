@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hism_management_system/screens/admin_announcement_list_screen.dart';
+import 'package:hism_management_system/screens/chat_list_screen.dart';
 import 'package:hism_management_system/screens/group_chat_screen.dart';
 
 import 'package:hism_management_system/screens/profile_list_screen.dart';
@@ -232,6 +233,11 @@ class _HomeTab extends StatelessWidget {
         icon: Icons.groups,
         label: 'School Activities',
         destination: GroupChatScreen(role: role),
+      ),
+      _MenuItem(
+        icon: Icons.chat_bubble_outline,
+        label: 'Chat',
+        destination: ChatListScreen(role: role),
       ),
       _MenuItem(
         icon: Icons.settings,

@@ -2,6 +2,17 @@
 
 A new Flutter project.
 
+## Direct chat image cleanup
+
+Apply the direct-conversation uniqueness migration with `supabase db push`.
+Deploy `cleanup_expired_chat_images` with
+`supabase functions deploy cleanup_expired_chat_images --no-verify-jwt`.
+The function independently requires the `SUPABASE_SERVICE_ROLE_KEY` as its
+Bearer token, so schedule a trusted server-side POST to the function at least
+daily with that key in the `Authorization` header. Never put the service-role
+key in the Flutter app. Each run removes storage objects for direct messages
+older than 10 days, then clears their `image_url` and `image_path`.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
