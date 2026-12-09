@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hism_management_system/screens/admin_announcement_list_screen.dart';
+import 'package:hism_management_system/screens/admin_report_card_screen.dart';
 import 'package:hism_management_system/screens/chat_list_screen.dart';
 import 'package:hism_management_system/screens/group_chat_screen.dart';
 
 import 'package:hism_management_system/screens/profile_list_screen.dart';
+import 'package:hism_management_system/screens/parent_report_card_screen.dart';
 import 'package:hism_management_system/screens/teacher_attendance_admin_view.dart';
 import 'package:hism_management_system/screens/timetables_screen.dart';
 import 'package:hism_management_system/setup/setup_list_screen.dart';
@@ -238,6 +240,13 @@ class _HomeTab extends StatelessWidget {
         icon: Icons.chat_bubble_outline,
         label: 'Chat',
         destination: ChatListScreen(role: role),
+      ),
+      _MenuItem(
+        icon: Icons.picture_as_pdf_outlined,
+        label: 'Report Cards',
+        destination: role == '3'
+            ? const ParentReportCardScreen()
+            : const AdminReportCardScreen(),
       ),
       _MenuItem(
         icon: Icons.settings,

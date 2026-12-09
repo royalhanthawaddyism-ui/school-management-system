@@ -5,11 +5,13 @@ class Student {
     required this.parentName,
     required this.year,
     required this.photoUrl,
+    this.databaseId,
     this.dob = '',
     this.address = '',
     this.gender = '',
   });
 
+  final int? databaseId;
   final String studentId;
   final String name;
   final String parentName;
@@ -64,6 +66,10 @@ class Student {
       'studentId',
       'id',
     ]);
+    final rawDatabaseId = data['id'];
+    final databaseId = rawDatabaseId is int
+        ? rawDatabaseId
+        : int.tryParse(rawDatabaseId?.toString() ?? '');
     final name = firstNonEmptyString(data, [
       'name',
       'student_name',
@@ -147,6 +153,7 @@ class Student {
     ]);
 
     return Student(
+      databaseId: databaseId,
       studentId: studentId,
       name: name,
       parentName: parentName,
