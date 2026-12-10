@@ -6,9 +6,6 @@ class ParentReportCardService {
   ParentReportCardService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
 
-  static const bucketName = 'report_cards';
-  static const signedUrlExpirySeconds = 120;
-
   final SupabaseClient _client;
 
   Future<List<Student>> fetchChildrenForCurrentParent() async {
@@ -60,17 +57,5 @@ class ParentReportCardService {
         .cast<Map<String, dynamic>>()
         .map(ReportCard.fromMap)
         .toList();
-  }
-
-  Future<String> createSignedUrl(ReportCard reportCard) async {
-    if (!reportCard.filePath.startsWith('${reportCard.studentId}/')) {
-      throw const FormatException(
-        'Report card file path does not match its student.',
-      );
-    }
-
-    return _client.storage
-        .from(bucketName)
-        .createSignedUrl(reportCard.filePath, signedUrlExpirySeconds);
   }
 }

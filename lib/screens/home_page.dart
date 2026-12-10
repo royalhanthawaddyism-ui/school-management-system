@@ -246,7 +246,7 @@ class _HomeTab extends StatelessWidget {
         label: 'Report Cards',
         destination: role == '3'
             ? const ParentReportCardScreen()
-            : const AdminReportCardScreen(),
+            : AdminReportCardScreen(role: role),
       ),
       _MenuItem(
         icon: Icons.settings,

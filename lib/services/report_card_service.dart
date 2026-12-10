@@ -9,6 +9,7 @@ class ReportCardService {
     : _client = client ?? Supabase.instance.client;
 
   static const bucketName = 'report_cards';
+  static const signedUrlExpirySeconds = 120;
 
   final SupabaseClient _client;
 
@@ -45,6 +46,14 @@ class ReportCardService {
         .cast<Map<String, dynamic>>()
         .map(ReportCard.fromMap)
         .toList();
+  }
+
+  Future<String> createSignedUrl(ReportCard reportCard) async {
+    _validateFilePath(reportCard);
+
+    return _client.storage
+        .from(bucketName)
+        .createSignedUrl(reportCard.filePath, signedUrlExpirySeconds);
   }
 
   Future<void> uploadReportCard({
@@ -100,11 +109,7 @@ class ReportCardService {
   }
 
   Future<void> deleteReportCard(ReportCard reportCard) async {
-    if (!reportCard.filePath.startsWith('${reportCard.studentId}/')) {
-      throw const FormatException(
-        'Report card file path does not match its student.',
-      );
-    }
+    _validateFilePath(reportCard);
 
     await _client.storage.from(bucketName).remove([reportCard.filePath]);
     await _client
@@ -112,6 +117,14 @@ class ReportCardService {
         .delete()
         .eq('student_id', reportCard.studentId)
         .eq('file_path', reportCard.filePath);
+  }
+
+  void _validateFilePath(ReportCard reportCard) {
+    if (!reportCard.filePath.startsWith('${reportCard.studentId}/')) {
+      throw const FormatException(
+        'Report card file path does not match its student.',
+      );
+    }
   }
 
   static String buildStoragePath({

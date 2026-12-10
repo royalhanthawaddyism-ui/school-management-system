@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hism_management_system/models/report_card.dart';
+import 'package:hism_management_system/screens/report_card_pdf_viewer_screen.dart';
 import 'package:hism_management_system/models/student.dart';
 import 'package:hism_management_system/services/parent_report_card_service.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 class ParentReportCardScreen extends StatefulWidget {
   const ParentReportCardScreen({super.key});
@@ -115,20 +115,16 @@ class _ParentReportCardScreenState extends State<ParentReportCardScreen> {
   Future<void> _openReportCard(ReportCard reportCard) async {
     setState(() => _openingFilePath = reportCard.filePath);
     try {
-      final signedUrl = await _service.createSignedUrl(reportCard);
-      if (!mounted) return;
-
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => _ReportCardPdfViewer(
-            title: reportCard.title,
-            signedUrl: signedUrl,
-          ),
+          builder: (_) => ReportCardPdfViewerScreen(reportCard: reportCard),
         ),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
-      _showMessage('Unable to open report card: $error');
+      _showMessage(
+        'Unable to open this report card. Please check your connection and try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _openingFilePath = null);
@@ -324,41 +320,6 @@ class _ParentReportCardScreenState extends State<ParentReportCardScreen> {
     return SizedBox(
       height: height,
       child: Center(child: child),
-    );
-  }
-}
-
-class _ReportCardPdfViewer extends StatelessWidget {
-  const _ReportCardPdfViewer({required this.title, required this.signedUrl});
-
-  final String title;
-  final String signedUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: PdfViewer.uri(
-        Uri.parse(signedUrl),
-        params: PdfViewerParams(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          loadingBannerBuilder: (context, bytesDownloaded, totalBytes) {
-            final progress = totalBytes == null || totalBytes == 0
-                ? null
-                : bytesDownloaded / totalBytes;
-            return Center(child: CircularProgressIndicator(value: progress));
-          },
-          errorBannerBuilder: (context, error, stackTrace, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                'Unable to load this PDF:\n$error',
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

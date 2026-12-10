@@ -1,11 +1,14 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hism_management_system/models/report_card.dart';
+import 'package:hism_management_system/screens/report_card_pdf_viewer_screen.dart';
 import 'package:hism_management_system/models/student.dart';
 import 'package:hism_management_system/services/report_card_service.dart';
 
 class AdminReportCardScreen extends StatefulWidget {
-  const AdminReportCardScreen({super.key});
+  const AdminReportCardScreen({super.key, required this.role});
+
+  final String role;
 
   @override
   State<AdminReportCardScreen> createState() => _AdminReportCardScreenState();
@@ -27,6 +30,8 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
   bool _isLoadingReportCards = false;
   bool _isUploading = false;
   int _reportCardLoadRequest = 0;
+
+  bool get _canManageReportCards => widget.role == '1';
 
   @override
   void initState() {
@@ -106,6 +111,8 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
   }
 
   Future<void> _pickPdf() async {
+    if (!_canManageReportCards) return;
+
     try {
       final file = await FilePicker.pickFile(
         type: FileType.custom,
@@ -126,6 +133,7 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
   }
 
   Future<void> _uploadReportCard() async {
+    if (!_canManageReportCards) return;
     if (!_formKey.currentState!.validate()) return;
 
     final studentId = _selectedStudentId;
@@ -166,6 +174,8 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
   }
 
   Future<void> _confirmDelete(ReportCard reportCard) async {
+    if (!_canManageReportCards) return;
+
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -241,7 +251,15 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildUploadForm(context),
+        if (_canManageReportCards)
+          _buildUploadForm(context)
+        else
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: _buildStudentSelector(),
+            ),
+          ),
         const SizedBox(height: 24),
         Text(
           'Uploaded report cards',
@@ -250,6 +268,35 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
         const SizedBox(height: 8),
         _buildReportCardList(),
       ],
+    );
+  }
+
+  Widget _buildStudentSelector() {
+    return DropdownButtonFormField<int>(
+      isExpanded: true,
+      initialValue: _selectedStudentId,
+      decoration: const InputDecoration(
+        labelText: 'Student',
+        prefixIcon: Icon(Icons.person_outline),
+        border: OutlineInputBorder(),
+      ),
+      hint: const Text('Select a student'),
+      items: _students
+          .map(
+            (student) => DropdownMenuItem<int>(
+              value: student.databaseId!,
+              child: Text(
+                '${student.name.isEmpty ? 'Unnamed student' : student.name} '
+                '(${student.studentId})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          )
+          .toList(),
+      onChanged: _isUploading || _deletingFilePath != null
+          ? null
+          : _selectStudent,
     );
   }
 
@@ -267,32 +314,7 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                isExpanded: true,
-                initialValue: _selectedStudentId,
-                decoration: const InputDecoration(
-                  labelText: 'Student',
-                  prefixIcon: Icon(Icons.person_outline),
-                  border: OutlineInputBorder(),
-                ),
-                hint: const Text('Select a student'),
-                items: _students
-                    .map(
-                      (student) => DropdownMenuItem<int>(
-                        value: student.databaseId!,
-                        child: Text(
-                          '${student.name.isEmpty ? 'Unnamed student' : student.name} '
-                          '(${student.studentId})',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _isUploading || _deletingFilePath != null
-                    ? null
-                    : _selectStudent,
-              ),
+              _buildStudentSelector(),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _titleController,
@@ -406,19 +428,30 @@ class _AdminReportCardScreenState extends State<AdminReportCardScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                onTap: _isUploading || _deletingFilePath != null
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => ReportCardPdfViewerScreen(
+                            reportCard: reportCard,
+                          ),
+                        ),
+                      ),
                 trailing: _deletingFilePath == reportCard.filePath
                     ? const SizedBox(
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : IconButton(
+                    : _canManageReportCards
+                    ? IconButton(
                         tooltip: 'Delete report card',
                         onPressed: _deletingFilePath != null || _isUploading
                             ? null
                             : () => _confirmDelete(reportCard),
                         icon: const Icon(Icons.delete_outline),
-                      ),
+                      )
+                    : const Icon(Icons.chevron_right),
               ),
             ),
           )
