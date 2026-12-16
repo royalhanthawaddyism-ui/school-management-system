@@ -8,6 +8,7 @@ class Student {
     required this.year,
     required this.photoUrl,
     this.databaseId,
+    this.originalStudentId,
     this.parentId,
     this.dob = '',
     this.address = '',
@@ -15,6 +16,7 @@ class Student {
   });
 
   final int? databaseId;
+  final String? originalStudentId;
   final String? parentId;
   final String studentId;
   final String name;
@@ -183,6 +185,7 @@ class Student {
 
     return Student(
       databaseId: databaseId,
+      originalStudentId: studentId,
       parentId: parentId.isEmpty ? null : parentId,
       studentId: studentId,
       name: name,

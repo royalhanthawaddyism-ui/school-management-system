@@ -3,6 +3,21 @@ import 'package:hism_management_system/models/student.dart';
 
 void main() {
   group('Student parent mapping', () {
+    test('retains the original student ID when parsing a database row', () {
+      final student = Student.fromMap({
+        'id': 42,
+        'student_id': 'S-42',
+        'name': 'Student',
+        'parent_id': 'parent-1',
+        'parent_name': 'Parent',
+        'year': 'Year 1',
+        'photo_url': '',
+      });
+
+      expect(student.databaseId, 42);
+      expect(student.originalStudentId, 'S-42');
+    });
+
     test('reads parent ID and display name from nested parent data', () {
       final student = Student.fromMap({
         'student_id': 'S-1',

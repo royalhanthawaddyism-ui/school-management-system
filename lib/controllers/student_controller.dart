@@ -328,6 +328,7 @@ class StudentController extends ChangeNotifier {
               selectedParent!.phone.isNotEmpty);
       final student = Student(
         databaseId: _editingStudent?.databaseId,
+        originalStudentId: _editingStudent?.studentId,
         studentId: studentId,
         name: name,
         parentId: selectedParent?.id.isNotEmpty == true
@@ -344,7 +345,10 @@ class StudentController extends ChangeNotifier {
       );
 
       if (isEditing) {
-        await StudentService().updateStudent(student);
+        await StudentService().updateStudent(
+          student,
+          originalStudentId: _editingStudent?.studentId,
+        );
         // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -372,7 +376,9 @@ class StudentController extends ChangeNotifier {
         }
       }
       if (context.mounted) {
-        final errorMessage = error.toString();
+        final errorMessage = error is StudentIdAlreadyExistsException
+            ? error.message
+            : error.toString();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Unable to save student: $errorMessage')),
         );

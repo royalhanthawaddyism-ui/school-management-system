@@ -10,6 +10,22 @@ class StudentService {
 
   SupabaseClient get _client => Supabase.instance.client;
 
+  static bool hasStudentIdConflict({
+    required List<Map<String, dynamic>> activeStudents,
+    int? excludingDatabaseId,
+    String? excludingStudentId,
+  }) {
+    return activeStudents.any((row) {
+      if (excludingDatabaseId != null) {
+        return row['id']?.toString() != excludingDatabaseId.toString();
+      }
+      if (excludingStudentId != null) {
+        return row['student_id']?.toString() != excludingStudentId;
+      }
+      return true;
+    });
+  }
+
   static bool shouldDeleteParent(int otherActiveStudentCount) {
     return otherActiveStudentCount <= 0;
   }
@@ -87,7 +103,7 @@ class StudentService {
       throw ArgumentError(validationMessage);
     }
 
-    // Use the original photo name for storage, but sanitize path separators
+    // Use the original photo name for storage, but sanitize path separators.
     var fileName = photo.name;
     if (fileName.isEmpty) {
       final extension = photo.name.contains('.')
@@ -95,8 +111,10 @@ class StudentService {
           : '.jpg';
       fileName = 'student$extension';
     }
-    // Replace any path separators or backslashes to avoid nested paths
-    final storagePath = fileName.replaceAll(RegExp(r'[\\/]+'), '_');
+    final safeFileName = fileName.replaceAll(RegExp(r'[\\/]+'), '_');
+    final safeStudentId = studentId.replaceAll(RegExp(r'[\\/]+'), '_');
+    final timestamp = DateTime.now().microsecondsSinceEpoch;
+    final storagePath = '$timestamp-$safeStudentId-$safeFileName';
 
     await _client.storage
         .from('profile-photos')
@@ -110,6 +128,7 @@ class StudentService {
   }
 
   Future<void> createStudent(Student student) async {
+    await _ensureStudentIdAvailable(student.studentId);
     final parentId = await _resolveParentId(student);
     await _client.from('students').insert({
       'student_id': student.studentId,
@@ -124,20 +143,57 @@ class StudentService {
     });
   }
 
-  Future<void> updateStudent(Student student) async {
+  Future<void> updateStudent(
+    Student student, {
+    String? originalStudentId,
+  }) async {
+    final originalId =
+        originalStudentId ?? student.originalStudentId ?? student.studentId;
+    await _ensureStudentIdAvailable(
+      student.studentId,
+      excludingDatabaseId: student.databaseId,
+      excludingStudentId: originalId,
+    );
     final parentId = await _resolveParentId(student);
-    await _client
+    var query = _client.from('students').update({
+      'student_id': student.studentId,
+      'name': student.name,
+      'parent_id': parentId,
+      'year_id': student.year.isEmpty ? null : student.year,
+      'photo_url': student.photoUrl,
+      'dob': student.dob,
+      'address': student.address,
+      'gender': student.gender.isEmpty ? null : student.gender,
+    });
+    if (student.databaseId != null) {
+      query = query.eq('id', student.databaseId!);
+    } else {
+      query = query.eq('student_id', originalId);
+    }
+    final response = await query.eq('deleted', 0).select('id');
+    if ((response as List).isEmpty) {
+      throw StateError('Student record could not be found.');
+    }
+  }
+
+  Future<void> _ensureStudentIdAvailable(
+    String studentId, {
+    int? excludingDatabaseId,
+    String? excludingStudentId,
+  }) async {
+    final response = await _client
         .from('students')
-        .update({
-          'name': student.name,
-          'parent_id': parentId,
-          'year_id': student.year.isEmpty ? null : student.year,
-          'photo_url': student.photoUrl,
-          'dob': student.dob,
-          'address': student.address,
-          'gender': student.gender.isEmpty ? null : student.gender,
-        })
-        .eq('student_id', student.studentId);
+        .select('id, student_id')
+        .eq('student_id', studentId)
+        .eq('deleted', 0);
+    final activeStudents = (response as List).cast<Map<String, dynamic>>();
+    if (hasStudentIdConflict(
+      activeStudents: activeStudents,
+      excludingDatabaseId: excludingDatabaseId,
+      excludingStudentId: excludingStudentId,
+    )) {
+      throw const StudentIdAlreadyExistsException();
+    }
   }
 
   Future<String?> _resolveParentId(Student student) async {
@@ -154,6 +210,7 @@ class StudentService {
         'The selected parent could not be found. Select a parent before saving.',
       );
     }
+
     return parent.id;
   }
 
@@ -210,4 +267,13 @@ class StudentService {
       );
     }
   }
+}
+
+class StudentIdAlreadyExistsException implements Exception {
+  const StudentIdAlreadyExistsException();
+
+  String get message => 'Student ID already exists. Please use a different ID.';
+
+  @override
+  String toString() => message;
 }
