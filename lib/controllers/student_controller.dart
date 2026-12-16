@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:hism_management_system/models/parent.dart';
@@ -30,12 +32,14 @@ class StudentController extends ChangeNotifier {
   bool isSaving = false;
   String? existingPhotoUrl;
   Student? _editingStudent;
+  bool _disposed = false;
 
   bool get isEditing => _editingStudent != null;
-  String? get existingParentId => _editingStudent?.parentName;
+  String? get existingParentId => _editingStudent?.parentId;
 
   @override
   void dispose() {
+    _disposed = true;
     studentIdController.dispose();
     nameController.dispose();
     parentDisplayController.dispose();
@@ -216,22 +220,51 @@ class StudentController extends ChangeNotifier {
     nameController.text = student.name;
     dobController.text = student.dob;
     addressController.text = student.address;
-    selectedGender = student.gender;
+    selectedGender = switch (student.gender.trim().toLowerCase()) {
+      'male' => 'Male',
+      'female' => 'Female',
+      _ => null,
+    };
     selectedYearName = student.year;
     selectedYearId = null;
     selectedParentOption = existingParentOption;
-    if (student.parentName.isNotEmpty) {
+    final parentId = student.parentId?.trim() ?? '';
+    final parentName = student.parentName.trim();
+    parentDisplayController.text = parentName;
+    if (parentId.isNotEmpty) {
       selectedParent = Parent(
-        id: student.parentName,
+        id: parentId,
         fatherName: '',
         motherName: '',
         phone: '',
         address: '',
       );
-      parentDisplayController.text = student.parentName;
+    } else {
+      selectedParent = null;
+    }
+    final lookupId = parentId.isNotEmpty ? parentId : parentName;
+    if (lookupId.isNotEmpty && (parentName.isEmpty || parentName == lookupId)) {
+      unawaited(_resolveExistingParent(student, lookupId));
     }
     selectedPhoto = null;
     notifyListeners();
+  }
+
+  Future<void> _resolveExistingParent(Student student, String parentId) async {
+    try {
+      final parent = await parentService.fetchParentById(parentId);
+      if (_disposed || _editingStudent != student || parent == null) return;
+
+      selectedParent = parent;
+      final currentName = student.parentName.trim();
+      if (currentName.isEmpty || currentName == parentId) {
+        parentDisplayController.text = parent.displayName;
+      }
+      notifyListeners();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to load parent $parentId: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   Future<Student?> saveStudent({
@@ -241,14 +274,20 @@ class StudentController extends ChangeNotifier {
     if (!formKey.currentState!.validate()) return null;
 
     // Ensure a parent was chosen either as an existing parent or a new parent
-    if (selectedParent == null &&
-        (existingParentId == null || existingParentId!.isEmpty)) {
+    final selectedParentId = selectedParent?.id.trim() ?? '';
+    final parentId = selectedParentId.isNotEmpty
+        ? selectedParentId
+        : selectedParentOption == existingParentOption
+        ? existingParentId
+        : null;
+    if ((selectedParentOption == newParentOption && selectedParent == null) ||
+        (selectedParentOption != newParentOption &&
+            (parentId == null || parentId.isEmpty))) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Please select a parent.')));
       return null;
     }
-    final parentId = selectedParent?.id ?? existingParentId ?? '';
 
     isSaving = true;
     notifyListeners();
@@ -282,10 +321,21 @@ class StudentController extends ChangeNotifier {
         );
       }
 
+      final selectedParentHasDisplayDetails =
+          selectedParent != null &&
+          (selectedParent!.fatherName.isNotEmpty ||
+              selectedParent!.motherName.isNotEmpty ||
+              selectedParent!.phone.isNotEmpty);
       final student = Student(
+        databaseId: _editingStudent?.databaseId,
         studentId: studentId,
         name: name,
-        parentName: selectedParent?.id ?? parentId,
+        parentId: selectedParent?.id.isNotEmpty == true
+            ? selectedParent!.id
+            : parentId,
+        parentName: selectedParentHasDisplayDetails
+            ? selectedParent!.displayName
+            : _editingStudent?.parentName ?? '',
         year: year,
         photoUrl: photoUrl,
         dob: dob,

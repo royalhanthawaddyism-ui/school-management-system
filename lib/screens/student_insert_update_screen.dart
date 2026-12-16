@@ -107,7 +107,10 @@ class _StudentInsertUpdateScreenState extends State<StudentInsertUpdateScreen> {
                     ),
                   ],
                   onChanged: (value) {
-                    if (value == null) return;
+                    if (value == null ||
+                        value == _controller.selectedParentOption) {
+                      return;
+                    }
                     _controller.setParentOption(value);
                     _controller.chooseParent(context: context);
                   },

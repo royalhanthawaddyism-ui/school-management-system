@@ -1,3 +1,5 @@
+import 'package:hism_management_system/models/parent.dart';
+
 class Student {
   const Student({
     required this.studentId,
@@ -6,12 +8,14 @@ class Student {
     required this.year,
     required this.photoUrl,
     this.databaseId,
+    this.parentId,
     this.dob = '',
     this.address = '',
     this.gender = '',
   });
 
   final int? databaseId;
+  final String? parentId;
   final String studentId;
   final String name;
   final String parentName;
@@ -75,14 +79,39 @@ class Student {
       'student_name',
       'studentName',
     ]);
-    final parentName = firstNonEmptyString(data, [
-      'parent_name',
-      'parentName',
-      'guardian_name',
-      'guardianName',
-      'father_name',
-      'mother_name',
+    final nestedParentData = data['parent'] ?? data['guardian'];
+    Map<String, dynamic>? nestedParentMap;
+    if (nestedParentData is Map) {
+      nestedParentMap = Map<String, dynamic>.from(nestedParentData);
+    } else if (nestedParentData is List &&
+        nestedParentData.isNotEmpty &&
+        nestedParentData.first is Map) {
+      nestedParentMap = Map<String, dynamic>.from(
+        nestedParentData.first as Map,
+      );
+    }
+    final nestedParent = nestedParentMap == null
+        ? null
+        : Parent.fromMap(nestedParentMap);
+    final directParentId = firstNonEmptyString(data, [
+      'parent_id',
+      'parentId',
+      'guardian_id',
+      'guardianId',
     ]);
+    final parentId = directParentId.isNotEmpty
+        ? directParentId
+        : nestedParent?.id ?? '';
+    final parentName = nestedParent != null
+        ? nestedParent.displayName
+        : firstNonEmptyString(data, [
+            'parent_name',
+            'parentName',
+            'guardian_name',
+            'guardianName',
+            'father_name',
+            'mother_name',
+          ]);
 
     var year = firstNonEmptyString(data, [
       'year',
@@ -154,6 +183,7 @@ class Student {
 
     return Student(
       databaseId: databaseId,
+      parentId: parentId.isEmpty ? null : parentId,
       studentId: studentId,
       name: name,
       parentName: parentName,

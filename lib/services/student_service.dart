@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:hism_management_system/models/parent.dart';
 import 'package:hism_management_system/models/student.dart';
+import 'package:hism_management_system/services/parent_service.dart';
 
 class StudentService {
   static const int maxPhotoSizeBytes = 1024 * 1024;
@@ -23,7 +25,40 @@ class StudentService {
 
     final response = await query;
     final rows = (response as List).cast<Map<String, dynamic>>();
-    return rows.map(Student.fromMap).toList();
+    final parentIds = rows
+        .map((row) => row['parent_id']?.toString() ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (parentIds.isEmpty) {
+      return rows.map(Student.fromMap).toList();
+    }
+
+    final parentResponse = await _client
+        .from('parents')
+        .select('id, father_name, mother_name, phone, address')
+        .inFilter('id', parentIds);
+    final parents = (parentResponse as List)
+        .cast<Map<String, dynamic>>()
+        .map(Parent.fromMap)
+        .fold<Map<String, Parent>>(
+          {},
+          (map, parent) => map..[parent.id] = parent,
+        );
+    return rows.map((row) {
+      final parent = parents[row['parent_id']?.toString()];
+      return Student.fromMap({
+        ...row,
+        if (parent != null)
+          'parent': {
+            'id': parent.id,
+            'father_name': parent.fatherName,
+            'mother_name': parent.motherName,
+            'phone': parent.phone,
+            'address': parent.address,
+          },
+      });
+    }).toList();
   }
 
   Future<List<Map<String, dynamic>>> fetchYears() async {
@@ -75,10 +110,11 @@ class StudentService {
   }
 
   Future<void> createStudent(Student student) async {
+    final parentId = await _resolveParentId(student);
     await _client.from('students').insert({
       'student_id': student.studentId,
       'name': student.name,
-      'parent_id': student.parentName.isEmpty ? null : student.parentName,
+      'parent_id': parentId,
       'year_id': student.year.isEmpty ? null : student.year,
       'photo_url': student.photoUrl,
       'dob': student.dob,
@@ -89,11 +125,12 @@ class StudentService {
   }
 
   Future<void> updateStudent(Student student) async {
+    final parentId = await _resolveParentId(student);
     await _client
         .from('students')
         .update({
           'name': student.name,
-          'parent_id': student.parentName.isEmpty ? null : student.parentName,
+          'parent_id': parentId,
           'year_id': student.year.isEmpty ? null : student.year,
           'photo_url': student.photoUrl,
           'dob': student.dob,
@@ -101,6 +138,23 @@ class StudentService {
           'gender': student.gender.isEmpty ? null : student.gender,
         })
         .eq('student_id', student.studentId);
+  }
+
+  Future<String?> _resolveParentId(Student student) async {
+    final parentId = student.parentId?.trim();
+    final legacyParentValue = student.parentName.trim();
+    final candidate = parentId != null && parentId.isNotEmpty
+        ? parentId
+        : legacyParentValue;
+    if (candidate.isEmpty) return null;
+
+    final parent = await ParentService().fetchParentById(candidate);
+    if (parent == null) {
+      throw ArgumentError(
+        'The selected parent could not be found. Select a parent before saving.',
+      );
+    }
+    return parent.id;
   }
 
   Future<void> deleteStudent(String studentId) async {

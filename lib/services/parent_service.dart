@@ -96,6 +96,16 @@ class ParentService {
     await _client.from('parents').update({'deleted': 1}).eq('id', id);
   }
 
+  Future<Parent?> fetchParentById(String id) async {
+    final response = await _client
+        .from('parents')
+        .select('id, father_name, mother_name, phone, address')
+        .eq('id', id)
+        .maybeSingle();
+
+    return response == null ? null : Parent.fromMap(response);
+  }
+
   Future<String?> getParentIdByProfileId(String profileId) async {
     final response = await _client
         .from('parents')
