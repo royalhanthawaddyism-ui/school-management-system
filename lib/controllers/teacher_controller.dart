@@ -150,8 +150,15 @@ class TeacherController extends ChangeNotifier {
     required BuildContext context,
     required GlobalKey<FormState> formKey,
   }) async {
-    if (!formKey.currentState!.validate()) return false;
-    if (_selectedJoiningDate == null) return false;
+    return await saveTeacherResult(context: context, formKey: formKey) != null;
+  }
+
+  Future<Teacher?> saveTeacherResult({
+    required BuildContext context,
+    required GlobalKey<FormState> formKey,
+  }) async {
+    if (!formKey.currentState!.validate()) return null;
+    if (_selectedJoiningDate == null) return null;
 
     _isSaving = true;
     notifyListeners();
@@ -187,7 +194,7 @@ class TeacherController extends ChangeNotifier {
         // ignore: use_build_context_synchronously
         _showSnackBar(context, 'Teacher recorded successfully!', Colors.green);
       }
-      return true;
+      return teacherToSave;
     } catch (e) {
       _showSnackBar(
         // ignore: use_build_context_synchronously
@@ -195,7 +202,7 @@ class TeacherController extends ChangeNotifier {
         e.toString().replaceAll('Exception: ', ''),
         Colors.red,
       );
-      return false;
+      return null;
     } finally {
       _isSaving = false;
       notifyListeners();

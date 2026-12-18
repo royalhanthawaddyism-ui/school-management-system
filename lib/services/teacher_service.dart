@@ -92,4 +92,28 @@ class TeacherService {
       throw Exception('can not delete teacher- $e');
     }
   }
+
+  Future<void> deleteTeacherPhoto(String? photoUrl) async {
+    if (photoUrl == null || photoUrl.isEmpty) return;
+
+    try {
+      final marker = '/storage/v1/object/public/profile-photos/';
+      final markerIndex = photoUrl.indexOf(marker);
+      final simpleMarker = '/profile-photos/';
+      final simpleMarkerIndex = photoUrl.indexOf(simpleMarker);
+      final startIndex = markerIndex >= 0
+          ? markerIndex + marker.length
+          : simpleMarkerIndex >= 0
+          ? simpleMarkerIndex + simpleMarker.length
+          : -1;
+      if (startIndex < 0) return;
+
+      final storagePath = Uri.decodeFull(photoUrl.substring(startIndex));
+      if (storagePath.isEmpty) return;
+
+      await _supabase.storage.from('profile-photos').remove([storagePath]);
+    } catch (e) {
+      throw Exception('can not delete teacher photo- $e');
+    }
+  }
 }

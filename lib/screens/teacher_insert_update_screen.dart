@@ -40,13 +40,13 @@ class _TeacherInsertUpdateScreenState extends State<TeacherInsertUpdateScreen> {
   }
 
   Future<void> _saveTeacher() async {
-    final saved = await _controller.saveTeacher(
+    final saved = await _controller.saveTeacherResult(
       context: context,
       formKey: _controller.formKey,
     );
 
-    if (saved && mounted) {
-      Navigator.pop(context, true);
+    if (saved != null && mounted) {
+      Navigator.pop<Teacher>(context, saved);
     }
   }
 

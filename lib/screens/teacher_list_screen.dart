@@ -181,7 +181,13 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => TeacherDetailScreen(
-                                    teacher: teacher,
+                                    teachers: _controller.teachers,
+                                    initialIndex: _controller.teachers
+                                        .indexWhere(
+                                          (item) =>
+                                              item.employeeId ==
+                                              teacher.employeeId,
+                                        ),
                                     role: widget.role,
                                   ),
                                 ),
