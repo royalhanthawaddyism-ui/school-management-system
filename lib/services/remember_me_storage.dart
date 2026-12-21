@@ -13,7 +13,6 @@ class RememberMeStorage {
     final prefs = await SharedPreferences.getInstance();
 
     if (!rememberMe) {
-      await clearCredentials();
       return;
     }
 

@@ -60,8 +60,13 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
+      var loginIdentifier = _emailController.text.trim().toLowerCase();
+      if (!loginIdentifier.contains('@')) {
+        loginIdentifier = '$loginIdentifier@hism.school';
+      }
+
       final profile = await _controller.signIn(
-        _emailController.text.trim(),
+        loginIdentifier,
         _passwordController.text.trim(),
       );
 
@@ -110,16 +115,16 @@ class _LoginPageState extends State<LoginPage> {
         msg.contains("No address associated with hostname")) {
       return "No internet connection. Please check your network.";
     }
-    return "Incorrect Email or Password";
+    return "Incorrect Username or Password";
   }
 
-  String? _validateEmail(String? value) {
+  String? _validateUsername(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email address.';
+      return 'Please enter your username.';
     }
-    final email = value.trim();
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+').hasMatch(email)) {
-      return 'Enter a valid email address.';
+    final username = value.trim();
+    if (username.contains(RegExp(r'\s'))) {
+      return 'Username cannot contain spaces.';
     }
     return null;
   }
@@ -177,13 +182,16 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 32),
                         TextFormField(
                           controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
+                          keyboardType: TextInputType.text,
                           textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          enableSuggestions: false,
                           decoration: const InputDecoration(
-                            labelText: 'Email',
+                            labelText: 'Username',
+                            hintText: 'Enter your username',
                             border: OutlineInputBorder(),
                           ),
-                          validator: _validateEmail,
+                          validator: _validateUsername,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
