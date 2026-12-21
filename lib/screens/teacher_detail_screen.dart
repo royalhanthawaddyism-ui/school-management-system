@@ -281,6 +281,9 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
           },
           itemBuilder: (context, index) {
             final teacher = _teachers[index];
+            final position = teacher.position?.trim().isNotEmpty == true
+                ? teacher.position!.trim()
+                : 'TEACHER';
             return SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -413,7 +416,7 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                           ),
                                         ),
                                         Text(
-                                          "ICT_TEACHER",
+                                          position,
                                           style: TextStyle(
                                             fontSize: width * 0.045,
                                             color: const Color(0xFFE48224),
@@ -473,8 +476,8 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                         ),
                                         _buildDataRow(
                                           "DEPARTMENT",
-                                          teacher.subject.isNotEmpty
-                                              ? teacher.subject
+                                          teacher.department.isNotEmpty
+                                              ? teacher.department
                                               : 'N/A',
                                           width,
                                           primaryColor,

@@ -16,7 +16,8 @@ class TeacherController extends ChangeNotifier {
 
   final employeeIdController = TextEditingController();
   final nameController = TextEditingController();
-  final subjectController = TextEditingController();
+  final departmentController = TextEditingController();
+  final positionController = TextEditingController();
   final dobController = TextEditingController();
   final phoneController = TextEditingController();
   final addressController = TextEditingController();
@@ -55,7 +56,8 @@ class TeacherController extends ChangeNotifier {
 
     employeeIdController.text = teacher.employeeId;
     nameController.text = teacher.name;
-    subjectController.text = teacher.subject;
+    departmentController.text = teacher.department;
+    positionController.text = teacher.position ?? '';
     dobController.text = teacher.formattedDob;
     phoneController.text = teacher.phone ?? '';
     addressController.text = teacher.address ?? '';
@@ -90,8 +92,10 @@ class TeacherController extends ChangeNotifier {
     final lowerQuery = query.toLowerCase();
     return list.where((teacher) {
       final nameMatch = teacher.name.toLowerCase().contains(lowerQuery);
-      final subjectMatch = teacher.subject.toLowerCase().contains(lowerQuery);
-      return nameMatch || subjectMatch;
+      final departmentMatch = teacher.department.toLowerCase().contains(
+        lowerQuery,
+      );
+      return nameMatch || departmentMatch;
     }).toList();
   }
 
@@ -109,7 +113,7 @@ class TeacherController extends ChangeNotifier {
       final temporaryTeacherInstance = Teacher(
         employeeId: '',
         name: '',
-        subject: '',
+        department: '',
         dob: picked,
         gender: '',
         joiningDate: DateTime.now(),
@@ -134,7 +138,7 @@ class TeacherController extends ChangeNotifier {
       final temporaryTeacherInstance = Teacher(
         employeeId: '',
         name: '',
-        subject: '',
+        department: '',
         dob: selectedDob ?? DateTime(1995),
         gender: '',
         joiningDate: pickedDate,
@@ -176,7 +180,10 @@ class TeacherController extends ChangeNotifier {
       employeeId: employeeIdController.text.trim(),
       name: nameController.text.trim(),
       photoUrl: photoUrl,
-      subject: subjectController.text.trim(),
+      department: departmentController.text.trim(),
+      position: positionController.text.trim().isEmpty
+          ? null
+          : positionController.text.trim(),
       dob: _selectedDob!,
       gender: selectedGender ?? '',
       phone: phoneController.text.trim(),
@@ -255,7 +262,8 @@ class TeacherController extends ChangeNotifier {
   void dispose() {
     employeeIdController.dispose();
     nameController.dispose();
-    subjectController.dispose();
+    departmentController.dispose();
+    positionController.dispose();
     dobController.dispose();
     phoneController.dispose();
     addressController.dispose();

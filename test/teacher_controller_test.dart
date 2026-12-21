@@ -9,7 +9,8 @@ void main() {
       'employee_id': 'T001',
       'name': 'Jane Doe',
       'photo_url': 'https://example.com/photo.jpg',
-      'subject': 'Mathematics',
+      'department': 'Mathematics',
+      'position': 'ICT Teacher',
       'dob': '1992-05-10',
       'gender': 'Female',
       'phone': '1234567890',
@@ -26,7 +27,8 @@ void main() {
     final teacher = Teacher(
       employeeId: 'T001',
       name: 'Jane Doe',
-      subject: 'Mathematics',
+      department: 'Mathematics',
+      position: 'ICT Teacher',
       dob: DateTime(1992, 5, 10),
       gender: 'Female',
       phone: '1234567890',
@@ -39,7 +41,8 @@ void main() {
 
     expect(controller.employeeIdController.text, 'T001');
     expect(controller.nameController.text, 'Jane Doe');
-    expect(controller.subjectController.text, 'Mathematics');
+    expect(controller.departmentController.text, 'Mathematics');
+    expect(controller.positionController.text, 'ICT Teacher');
     expect(controller.phoneController.text, '1234567890');
     expect(controller.addressController.text, 'Yangon');
     expect(controller.selectedGender, 'Female');

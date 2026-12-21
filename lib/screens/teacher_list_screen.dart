@@ -60,7 +60,7 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Search by name or subject',
+                  hintText: 'Search by name or department',
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -155,7 +155,7 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 4),
-                                Text('Subject: ${teacher.subject}'),
+                                Text('Department: ${teacher.department}'),
                                 const SizedBox(height: 2),
                                 Row(
                                   children: [

@@ -95,19 +95,29 @@ class _TeacherInsertUpdateScreenState extends State<TeacherInsertUpdateScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // --- Subject ---
+                // --- Department ---
                 TextFormField(
-                  controller: _controller.subjectController,
+                  controller: _controller.departmentController,
                   decoration: const InputDecoration(
-                    labelText: 'Subject',
+                    labelText: 'Department',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Subject is required';
+                      return 'Department is required';
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: 12),
+
+                // --- Position ---
+                TextFormField(
+                  controller: _controller.positionController,
+                  decoration: const InputDecoration(
+                    labelText: 'Position',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
                 const SizedBox(height: 12),
 

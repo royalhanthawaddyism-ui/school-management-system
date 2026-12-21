@@ -11,7 +11,7 @@ class TeacherService {
       final response = await _supabase
           .from('teachers')
           .select(
-            'id, employee_id, name, photo_url, subject, dob, gender, phone, address, joining_date',
+            'id, employee_id, name, photo_url, department, position, dob, gender, phone, address, joining_date',
           )
           .eq('deleted', 0)
           .order('name', ascending: true);

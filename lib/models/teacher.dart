@@ -3,7 +3,8 @@ class Teacher {
   final String employeeId;
   final String name;
   final String? photoUrl;
-  final String subject;
+  final String department;
+  final String? position;
   final DateTime dob;
   final String gender;
   final String? phone;
@@ -15,7 +16,8 @@ class Teacher {
     required this.employeeId,
     required this.name,
     this.photoUrl,
-    required this.subject,
+    required this.department,
+    this.position,
     required this.dob,
     required this.gender,
     this.phone,
@@ -29,7 +31,8 @@ class Teacher {
       employeeId: json['employee_id'] as String,
       name: json['name'] as String,
       photoUrl: json['photo_url'] as String?,
-      subject: json['subject'] as String,
+      department: (json['department'] as String?)?.trim() ?? '',
+      position: json['position'] as String?,
       dob: json['dob'] != null
           ? DateTime.parse(json['dob'] as String)
           : DateTime.now(),
@@ -47,7 +50,8 @@ class Teacher {
       'employee_id': employeeId,
       'name': name,
       'photo_url': photoUrl,
-      'subject': subject,
+      'department': department,
+      'position': position,
       'dob': dob.toIso8601String(),
       'gender': gender,
       'phone': phone,
