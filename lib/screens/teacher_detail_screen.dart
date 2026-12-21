@@ -315,7 +315,7 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
 
                                   Positioned(
                                     top: height * 0.08,
-                                    left: width * 0.00,
+                                    left: width * 0.30,
                                     right: width * 0.07,
                                     child: Column(
                                       crossAxisAlignment:
@@ -361,30 +361,9 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                   ),
 
                                   Positioned(
-                                    left: -width * 0.03,
-                                    top: height * 0.17,
-                                    bottom: height * 0.25,
-                                    child: Container(
-                                      alignment: Alignment.center,
-                                      child: RotatedBox(
-                                        quarterTurns: 3,
-                                        child: Text(
-                                          "TEACHER",
-                                          style: TextStyle(
-                                            fontSize: width * 0.16,
-                                            color: primaryColor,
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 6.0,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                  Positioned(
-                                    left: width * 0.23,
-                                    right: width * 0.05,
-                                    bottom: height * 0.314,
+                                    left: width * 0.12,
+                                    right: width * 0.1,
+                                    bottom: height * 0.272,
                                     child: AspectRatio(
                                       aspectRatio: 3 / 4,
                                       child: Container(
@@ -419,9 +398,9 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                   ),
 
                                   Positioned(
-                                    left: width * 0.24,
+                                    left: width * 0.19,
                                     right: width * 0.03,
-                                    top: height * 0.74,
+                                    top: height * 0.78,
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -434,7 +413,7 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                           ),
                                         ),
                                         Text(
-                                          "TEACHER",
+                                          "ICT_TEACHER",
                                           style: TextStyle(
                                             fontSize: width * 0.045,
                                             color: const Color(0xFFE48224),
@@ -454,9 +433,9 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                   ),
 
                                   Positioned(
-                                    left: width * 0.26,
+                                    left: width * 0.21,
                                     right: width * 0.05,
-                                    top: height * 0.695,
+                                    top: height * 0.735,
                                     child: Container(
                                       alignment: Alignment.center,
                                       child: FittedBox(
@@ -478,8 +457,8 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                   Positioned(
                                     left: width * 0.3,
                                     right: width * 0.04,
-                                    top: height * 0.792,
-                                    bottom: height * 0.065,
+                                    top: height * 0.835,
+                                    bottom: height * 0.005,
                                     child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -493,7 +472,7 @@ class _TeacherDetailScreenState extends State<TeacherDetailScreen> {
                                           primaryColor,
                                         ),
                                         _buildDataRow(
-                                          "SUBJECT",
+                                          "DEPARTMENT",
                                           teacher.subject.isNotEmpty
                                               ? teacher.subject
                                               : 'N/A',
